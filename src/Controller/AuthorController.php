@@ -15,13 +15,15 @@ final class AuthorController extends AbstractController
     public function index(AuthorRepository $authorRepository): Response
     {
         return $this->render('author/index.html.twig', [
-            'authors' => $authorRepository->findAll(),
+            //'authors' => $authorRepository->findAll(),
+            'authors' => $authorRepository->findWithAllBooks(),
         ]);
     }
 
     #[Route('/{id}', name: 'app_author_show', methods: ['GET'])]
     public function show(Author $author): Response
     {
+        dump((new Author())->getBooks(), $author->getBooks());
         return $this->render('author/show.html.twig', [
             'author' => $author,
         ]);

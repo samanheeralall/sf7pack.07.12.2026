@@ -40,4 +40,12 @@ class AuthorRepository extends ServiceEntityRepository
 //            ->getOneOrNullResult()
 //        ;
 //    }
+    public function findWithAllBooks():array
+    {
+        return $this->createQueryBuilder('a')
+            ->addSelect('books')
+            ->leftJoin('a.books', 'books')
+            ->getQuery()
+            ->getResult();
+    }
 }
