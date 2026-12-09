@@ -3,19 +3,26 @@
 {% block title %}Books - Community Library{% endblock %}
 
 {% block body %}
-    <h1>Our Collection ({{ books|length }} books)</h1>
+    <h1>Our Collection ({{ books|length }} book{{ books|length > 1 ? 's' : '' }})</h1>
 
     <div class="book-grid">
-        {% for slug, book in books %}
+        {% for book in books %}
             <div class="book-card">
                 <h2>
-                    <a href="{{ path('app_book_show', {slug: slug}) }}">
+                    <a href="{{ path('app_book_show', {id: book.id}) }}">
                         {{ book.title }}
                     </a>
                 </h2>
-                <p>{{ book.author }} - {{ book.year }}</p>
-                <p><em>{{ book.genre }}</em></p>
+                <p>
+                    {{ book.authors|map(a => a.name)|join(', ')|default('Unknown author') }}
+                    {% if book.publicationDate %} - {{ book.publicationDate|date('Y') }}{% endif %}
+                </p>
+                {% if book.genres is not empty %}
+                    <p><em>{{ book.genres|map(g => g.name)|join(', ') }}</em></p>
+                {% endif %}
             </div>
+        {% else %}
+            <p>No books found.</p>
         {% endfor %}
     </div>
 {% endblock %}

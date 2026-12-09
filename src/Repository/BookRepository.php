@@ -40,4 +40,20 @@ class BookRepository extends ServiceEntityRepository
 //            ->getOneOrNullResult()
 //        ;
 //    }
+
+    /**
+     * Livres avec leurs auteurs et genres chargés en une seule requête (évite le N+1).
+     *
+     * @return Book[]
+     */
+    public function findAllWithAuthorsAndGenres(): array
+    {
+        return $this->createQueryBuilder('b')
+            ->addSelect('authors', 'genres')
+            ->leftJoin('b.authors', 'authors')
+            ->leftJoin('b.genres', 'genres')
+            ->orderBy('b.title', 'ASC')
+            ->getQuery()
+            ->getResult();
+    }
 }
