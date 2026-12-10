@@ -24,5 +24,7 @@
     {% endif %}
 
     <a href="{{ path('app_book_index') }}" class="btn btn-outline-secondary">← Back to all books</a>
-    <a href="{{ path('app_admin_book_edit', {id: book.id}) }}" class="btn btn-outline-secondary">Edit</a>
+    {% if is_granted('ROLE_ADMIN') %}
+        <a href="{{ path('app_admin_book_edit', {id: book.id}) }}" class="btn btn-outline-secondary">Edit</a>
+    {% endif %}
 {% endblock %}
