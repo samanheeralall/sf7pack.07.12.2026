@@ -74,6 +74,18 @@
                 <p>No books found.</p>
             {% endfor %}
             </div>
+
+            <nav class="pagination">
+                {% if page > 1 %}
+                    <a href="{{ path('app_book_index', app.request.query.all|merge({page: page - 1})) }}">← Prev</a>
+                {% endif %}
+
+                <span>Page {{ page }} of {{ lastPage }}</span>
+
+                {% if page < lastPage %}
+                    <a href="{{ path('app_book_index', app.request.query.all|merge({page: page + 1})) }}">Next →</a>
+                {% endif %}
+            </nav>
         </section>
     </div>
 {% endblock %}

@@ -6,6 +6,7 @@ use App\Entity\Book;
 use App\Search\BookSearchCriteria;
 use App\Search\BookSortColumn;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\ORM\Tools\Pagination\Paginator;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
@@ -60,9 +61,9 @@ class BookRepository extends ServiceEntityRepository
     }
 
     /**
-     * @return Book[]
+     * @return Paginator<Book>
      */
-    public function search(BookSearchCriteria $criteria): array
+    public function search(BookSearchCriteria $criteria, int $page = 1, int $perPage = 10): Paginator
     {
         $qb = $this->createQueryBuilder('b');
 
@@ -99,6 +100,11 @@ class BookRepository extends ServiceEntityRepository
 
         $direction = strtolower($criteria->direction) === 'desc' ? 'DESC' : 'ASC';
 
-        return $qb->orderBy($sortField, $direction)->getQuery()->getResult();
+        $qb->orderBy($sortField, $direction)
+            ->setFirstResult(($page - 1) * $perPage)
+            ->setMaxResults($perPage);
+
+        // Paginator handles COUNT and LIMIT correctly even with joins
+        return new Paginator($qb);
     }
 }
