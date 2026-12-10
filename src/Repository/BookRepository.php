@@ -3,6 +3,8 @@
 namespace App\Repository;
 
 use App\Entity\Book;
+use App\Search\BookSearchCriteria;
+use App\Search\BookSortColumn;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -58,29 +60,45 @@ class BookRepository extends ServiceEntityRepository
     }
 
     /**
-     * @param array{q?: string, author?: string, available?: bool} $criteria
      * @return Book[]
      */
-    public function search(array $criteria = []): array
+    public function search(BookSearchCriteria $criteria): array
     {
         $qb = $this->createQueryBuilder('b');
 
-        if (!empty($criteria['q'])) {
+        // Authors join: needed for the author filter OR to sort by author
+        // (innerJoin without addSelect → book.authors is not truncated when displayed)
+        if ($criteria->author || $criteria->sort === BookSortColumn::Author) {
+            $qb->innerJoin('b.authors', 'a');
+        }
+
+        if ($criteria->q) {
             $qb->andWhere('b.title LIKE :q')
-                ->setParameter('q', '%'.$criteria['q'].'%');
+                ->setParameter('q', '%'.$criteria->q.'%');
         }
 
-        if (!empty($criteria['author'])) {
-            // innerJoin without addSelect: filter on authors without truncating book.authors
-            $qb->innerJoin('b.authors', 'a')
-                ->andWhere('a.name LIKE :author')
-                ->setParameter('author', '%'.$criteria['author'].'%');
+        if ($criteria->author) {
+            $qb->andWhere('a.name LIKE :author')
+                ->setParameter('author', '%'.$criteria->author.'%');
         }
 
-        if (!empty($criteria['available'])) {
+        if ($criteria->genre) {
+            $qb->innerJoin('b.genres', 'g')
+                ->andWhere('g.id = :gid')
+                ->setParameter('gid', $criteria->genre);
+        }
+
+        if ($criteria->available) {
             $qb->andWhere('b.available = true');
         }
 
-        return $qb->orderBy('b.title', 'ASC')->getQuery()->getResult();
+        // The enum acts as an allowlist: only its values can reach orderBy()
+        $sortField = $criteria->sort === BookSortColumn::Author
+            ? 'a.name'
+            : "b.{$criteria->sort->value}";
+
+        $direction = strtolower($criteria->direction) === 'desc' ? 'DESC' : 'ASC';
+
+        return $qb->orderBy($sortField, $direction)->getQuery()->getResult();
     }
 }
