@@ -4,30 +4,43 @@
 
 {% block body %}
     <h1>Our Collection ({{ books|length }} book{{ books|length > 1 ? 's' : '' }})</h1>
+    <div class="listing-layout">
+        <aside class="listing-sidebar">
+            <h2>Filter</h2>
+            {{ form_start(form) }}
+            {{ form_row(form.q) }}
+            {{ form_row(form.author) }}
+            {{ form_row(form.available) }}
+            <button type="submit">Search</button>
+            {{ form_end(form) }}
+        </aside>
 
-    <div class="book-grid">
-        {% for book in books %}
-            <div class="book-card">
-                <h2>
-                    <a href="{{ path('app_book_show', {id: book.id}) }}">
-                        {{ book.title }}
-                    </a>
-                </h2>
-                <p>
-                    {{ book.authors|map(a => a.name)|join(', ')|default('Unknown author') }}
-                    {% if book.publicationDate %} - {{ book.publicationDate|date('Y') }}{% endif %}
-                </p>
-                {% if book.genres is not empty %}
-                    <p><em>{{ book.genres|map(g => g.name)|join(', ') }}</em></p>
-                {% endif %}
-                {% if is_granted('ROLE_ADMIN') %}
+        <section class="listing-main">
+            <div class="book-grid">
+            {% for book in books %}
+                <div class="book-card">
+                    <h2>
+                        <a href="{{ path('app_book_show', {id: book.id}) }}">
+                            {{ book.title }}
+                        </a>
+                    </h2>
                     <p>
-                        <a href="{{ path('app_admin_book_edit', {id: book.id}) }}" class="btn btn-outline-secondary">Edit</a>
+                        {{ book.authors|map(a => a.name)|join(', ')|default('Unknown author') }}
+                        {% if book.publicationDate %} - {{ book.publicationDate|date('Y') }}{% endif %}
                     </p>
-                {% endif %}
+                    {% if book.genres is not empty %}
+                        <p><em>{{ book.genres|map(g => g.name)|join(', ') }}</em></p>
+                    {% endif %}
+                    {% if is_granted('ROLE_ADMIN') %}
+                        <p>
+                            <a href="{{ path('app_admin_book_edit', {id: book.id}) }}" class="btn btn-outline-secondary">Edit</a>
+                        </p>
+                    {% endif %}
+                </div>
+            {% else %}
+                <p>No books found.</p>
+            {% endfor %}
             </div>
-        {% else %}
-            <p>No books found.</p>
-        {% endfor %}
+        </section>
     </div>
 {% endblock %}
