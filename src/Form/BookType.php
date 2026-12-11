@@ -33,9 +33,6 @@ class BookType extends AbstractType
                 'input' => 'datetime_immutable',
                 'required' => false,
             ])
-            ->add('available', CheckboxType::class, [
-                'required' => false,
-            ])
             ->add('language', LanguageType::class, [
                 'required' => false,
                 'preferred_choices' => ['en', 'fr', 'de', 'es'],
@@ -54,12 +51,22 @@ class BookType extends AbstractType
                 'multiple' => true,
             ])
         ;
+
+        // The field only exists if the user has the permission: hiding the form_row in Twig
+        // is not enough (form_end would render the remaining field, and it would stay submittable)
+        if ($options['can_change_availability']) {
+            $builder->add('available', CheckboxType::class, [
+                'required' => false,
+            ]);
+        }
     }
 
     public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults([
             'data_class' => Book::class,
+            'can_change_availability' => false,
         ]);
+        $resolver->setAllowedTypes('can_change_availability', 'bool');
     }
 }

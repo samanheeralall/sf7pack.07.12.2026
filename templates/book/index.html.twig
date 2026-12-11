@@ -64,7 +64,7 @@
                     {% if book.genres is not empty %}
                         <p><em>{{ book.genres|map(g => g.name)|join(', ') }}</em></p>
                     {% endif %}
-                    {% if is_granted('ROLE_LIBRARIAN') %}
+                    {% if is_granted(constant('App\\Security\\Permission\\BookPermission::EDIT_DETAILS'), book) %}
                         <p>
                             <a href="{{ path('app_admin_book_edit', {id: book.id}) }}" class="btn btn-outline-secondary">Edit</a>
                         </p>
