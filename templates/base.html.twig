@@ -33,7 +33,7 @@
                     <a href="{{ path('app_register') }}">Register</a>
                 {% endif %}
             </div>
-            {% if is_granted('ROLE_ADMIN') %}
+            {% if is_granted('ROLE_LIBRARIAN') %}
                 <a href="{{ path('app_admin_books') }}">Admin</a>
             {% endif %}
         </nav>
